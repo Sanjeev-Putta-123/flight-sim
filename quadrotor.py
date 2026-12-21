@@ -18,7 +18,6 @@ HOVER_THRUST = m * g / 2  # thrust per rotor that balances gravity
 def dynamics(t, x, u):
     """Return dx/dt for state x under rotor thrusts u.
 
-    
     """
     y, z, theta, y_dot, z_dot, theta_dot = x
     u1, u2 = u
