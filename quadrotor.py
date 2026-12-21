@@ -18,8 +18,13 @@ HOVER_THRUST = m * g / 2  # thrust per rotor that balances gravity
 def dynamics(t, x, u):
     """Return dx/dt for state x under rotor thrusts u.
 
-    TODO: write the equations of motion from Newton's laws.
-    Unpack the state, compute y_ddot, z_ddot and theta_ddot,
-    and return [y_dot, z_dot, theta_dot, y_ddot, z_ddot, theta_ddot].
+    
     """
-    raise NotImplementedError("Write the equations of motion in dynamics()")
+    y, z, theta, y_dot, z_dot, theta_dot = x
+    u1, u2 = u
+
+    y_ddot = -(u1 + u2) * np.sin(theta) / m
+    z_ddot = (u1 + u2) * np.cos(theta) / m - g
+    theta_ddot = L * (u2 - u1) / I
+
+    return [y_dot, z_dot, theta_dot, y_ddot, z_ddot, theta_ddot]

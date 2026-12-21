@@ -1,7 +1,7 @@
 """Sanity checks for the open-loop model (no controller yet).
 
 1. Equal hover thrust: the drone should stay where it starts.
-2. Slightly more thrust on the left rotor: it should tilt and drift sideways.
+2. Slightly more thrust on the left rotor (u1): it should tilt clockwise and drift right.
 
 Run:  .venv\\Scripts\\python sim_check.py
 """
