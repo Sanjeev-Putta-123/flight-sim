@@ -25,7 +25,7 @@ from quadrotor import I, L, g, m
 A = np.zeros((6, 6))
 B = np.zeros((6, 2))
 
-# TODO: fill in the nonzero entries of A and B.
+# Nonzero entries of A and B.
 # Rows 0-2 are the position rates (y_dot, z_dot, theta_dot).
 # Rows 3-5 are the accelerations (y_ddot, z_ddot, theta_ddot).
 # Python counts from 0, so A[3, 2] is row "y_ddot", column "theta".
