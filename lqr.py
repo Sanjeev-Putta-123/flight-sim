@@ -11,6 +11,9 @@ Run:  .venv\\Scripts\\python lqr.py
 
 import numpy as np
 import scipy.linalg
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+from quadrotor import dynamics, HOVER_THRUST
 
 
 from quadrotor import I, L, g, m
@@ -47,7 +50,7 @@ rank = np.linalg.matrix_rank(C)
 print("Controllability matrix rank =", rank, "out of 6")
 
 # ---- Step 3: LQR gain ----
-Q = np.eye(6)
+Q = np.diag([10,10,1,1,1,1])
 R = np.eye(2)
 
 P = scipy.linalg.solve_continuous_are(A, B, Q, R)
@@ -55,3 +58,50 @@ K = np.linalg.inv(R) @ B.T @ P
 print("K =\n", K)
 eigs = np.linalg.eigvals(A - B @ K)
 print("Closed-loop eigenvalues: ", eigs)
+
+# --- Step 4: fly to a waypoint ---
+x_target = np.array([2.0,1.0, 0, 0, 0, 0])
+
+
+def controller (x):
+    du = - K @ (x - x_target)
+    return np.clip(HOVER_THRUST + du, 0 , None)
+
+def closed_loop(t, x):
+    return dynamics(t, x, controller(x))
+
+t_end = 8
+sol = solve_ivp(closed_loop, (0, t_end), np.zeros(6),
+                t_eval = np.linspace(0, t_end, 800))
+
+print("Final position: y = ", sol.y[0,-1], "z =", sol.y[1, -1])
+
+
+# ---- Plots ----
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.5))
+
+# Left: position and angle over time
+ax1.plot(sol.t, sol.y[0], label="y (m)")
+ax1.plot(sol.t, sol.y[1], label="z (m)")
+ax1.plot(sol.t, sol.y[2], label="theta (rad)")
+ax1.axhline(2.0, color="gray", linestyle="--", linewidth=0.8)
+ax1.axhline(1.0, color="gray", linestyle="--", linewidth=0.8)
+ax1.set_xlabel("time (s)")
+ax1.set_title("State over time")
+ax1.legend()
+ax1.grid(alpha=0.3)
+
+# Right: the flight path seen from the side
+ax2.plot(sol.y[0], sol.y[1], label="path")
+ax2.plot(0, 0, "go", label="start")
+ax2.plot(2, 1, "r*", markersize=14, label="target")
+ax2.set_xlabel("y (m)")
+ax2.set_ylabel("z (m)")
+ax2.set_title("Flight path")
+ax2.set_aspect("equal")
+ax2.legend()
+ax2.grid(alpha=0.3)
+
+fig.tight_layout()
+fig.savefig("lqr_flight.png", dpi=150)
+print("Saved lqr_flight.png")
